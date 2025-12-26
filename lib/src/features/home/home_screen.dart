@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tap_n_tilt/src/models/game_colors.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -397,105 +399,20 @@ class _BucketsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Only 3 colors/buckets
-    final colors = [
-      const Color(0xFFE53935),
-      const Color(0xFFFFEB3B),
-      const Color(0xFF1E88E5),
-    ];
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: colors.map((color) {
+      children: GameColor.values.map((gameColor) {
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: _Bucket(color: color),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: SvgPicture.asset(
+            gameColor.bucketAsset,
+            width: 70,
+            height: 60,
+          ),
         );
       }).toList(),
     );
   }
-}
-
-class _Bucket extends StatelessWidget {
-  const _Bucket({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(60, 50),
-      painter: _BucketPainter(color: color),
-    );
-  }
-}
-
-class _BucketPainter extends CustomPainter {
-  _BucketPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final darkShade = Color.lerp(color, Colors.black, 0.3)!;
-    final lightShade = Color.lerp(color, Colors.white, 0.3)!;
-
-    // Bucket body
-    final bodyPath = Path();
-    bodyPath.moveTo(size.width * 0.15, 8);
-    bodyPath.lineTo(size.width * 0.85, 8);
-    bodyPath.lineTo(size.width * 0.9, size.height);
-    bodyPath.lineTo(size.width * 0.1, size.height);
-    bodyPath.close();
-
-    // Shadow
-    canvas.save();
-    canvas.translate(3, 3);
-    canvas.drawPath(
-      bodyPath,
-      Paint()..color = Colors.black.withValues(alpha: 0.3),
-    );
-    canvas.restore();
-
-    // Gradient fill
-    final gradient = LinearGradient(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-      colors: [darkShade, color, lightShade, color, darkShade],
-      stops: const [0.0, 0.2, 0.5, 0.8, 1.0],
-    );
-
-    canvas.drawPath(
-      bodyPath,
-      Paint()
-        ..shader = gradient.createShader(
-          Rect.fromLTWH(0, 0, size.width, size.height),
-        ),
-    );
-
-    // Rim
-    final rimRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, 0, size.width, 12),
-      const Radius.circular(4),
-    );
-
-    final rimGradient = LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [lightShade, color, darkShade],
-    );
-
-    canvas.drawRRect(
-      rimRect,
-      Paint()
-        ..shader = rimGradient.createShader(
-          Rect.fromLTWH(0, 0, size.width, 12),
-        ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ConfettiPiece {
